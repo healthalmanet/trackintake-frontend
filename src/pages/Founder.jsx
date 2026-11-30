@@ -17,7 +17,7 @@ import {
 import Navbar from '../components/components/Navbar';
 import Footer from '../components/components/Footer';
 import { useAuth } from '../components/context/AuthContext';
-import founderImg from '../assets/founder_yeshwant_maheshram.jpg';
+const founderImg = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028779/trackintake/frontend-assets/founder_yeshwant_maheshram.jpg";
 import logo from '../assets/logo.png';
 
 const Founder = () => {

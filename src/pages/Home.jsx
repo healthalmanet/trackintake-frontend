@@ -8,16 +8,16 @@ import { useSpring, animated } from '@react-spring/web';
 import { Link } from 'react-router-dom';
 
 // Asset Imports
-import elevated from "../assets/banner img.png";
+const elevated = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028721/trackintake/frontend-assets/banner_img.png";
 import logo from "../assets/logo.png";
-import din from "../assets/dinner.png";
-import explore1 from "../assets/explore 1.png";
-import explore2 from "../assets/explore 2.png";
-import explore3 from "../assets/explore 3.png";
-import explore4 from "../assets/explore4.png";
-import lunch from "../assets/lunch.png";
-import healthy from "../assets/healthy.jpg";
-import flat from "../assets/flat.jpg";
+const din = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028733/trackintake/frontend-assets/dinner.png";
+const explore1 = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028745/trackintake/frontend-assets/explore_1.png";
+const explore2 = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028754/trackintake/frontend-assets/explore_2.png";
+const explore3 = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028761/trackintake/frontend-assets/explore_3.png";
+const explore4 = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028767/trackintake/frontend-assets/explore4.png";
+const lunch = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028797/trackintake/frontend-assets/lunch.png";
+const healthy = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028781/trackintake/frontend-assets/healthy.jpg";
+const flat = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028779/trackintake/frontend-assets/flat.jpg";
 
 // Component Imports
 import ModalWrapper from '../components/components/ModalWrapper';

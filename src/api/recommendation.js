@@ -1,6 +1,6 @@
-import breakfast from "../assets/breakfast.png"
-import lunch from "../assets/lunch.png"
-import dinner from "../assets/dinner.png"
+const breakfast = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028726/trackintake/frontend-assets/breakfast.png";
+const lunch = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028797/trackintake/frontend-assets/lunch.png";
+const dinner = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028733/trackintake/frontend-assets/dinner.png";
 export const sampleMeals = [
   {
     title: "Breakfast",

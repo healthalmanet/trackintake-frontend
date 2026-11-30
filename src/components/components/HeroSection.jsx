@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { Flame, Droplet, Weight } from "lucide-react";
-import heroImage from "../../assets/heroImage.png";
+const heroImage = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028785/trackintake/frontend-assets/heroImage.png";
 import { getUserProfile } from "../../api/userProfile";
 import { getWater } from "../../api/WaterTracker";
 import { targetApi, targetProgressApi } from "../../api/reportsApi";

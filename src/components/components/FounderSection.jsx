@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { GraduationCap, Globe, Quote, Award, Cpu, Network } from 'lucide-react';
-import founderImg from '../../assets/founder_yeshwant_maheshram.jpg';
+const founderImg = "https://res.cloudinary.com/dkcfeta0f/image/upload/f_auto,q_auto/v1796028779/trackintake/frontend-assets/founder_yeshwant_maheshram.jpg";
 
 const itemFadeUp = {
   hidden: { opacity: 0, y: 24 },
