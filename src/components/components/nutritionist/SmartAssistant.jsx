@@ -18,9 +18,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 
 // Fetch Gemini API Key with fallback
-const API_KEY =
-  import.meta.env.VITE_GEMINI_API_KEY ||
-  "AIzaSyDj2OzDZX-nwDUR9EO7Y9g4-11EdCVHlB4";
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 const SUGGESTED_PROMPTS = [
   "High protein vegetarian meal ideas",

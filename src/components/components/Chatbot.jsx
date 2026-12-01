@@ -7,7 +7,7 @@ import { X, Sparkles, Loader } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ⚠️ In a real application, this key should be in a .env.local file
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "AIzaSyB8ZLcao8qK2CIND2EpTxpETYJhvZuxk6c";
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 const GEMINI_MODEL = import.meta.env.VITE_GEMINI_MODEL || "gemini-flash-lite-latest";
 const GEMINI_FALLBACK_MODEL = import.meta.env.VITE_GEMINI_FALLBACK_MODEL || "gemini-2.5-flash";
 const genAI = new GoogleGenerativeAI(API_KEY);

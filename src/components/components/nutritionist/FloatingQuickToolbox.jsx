@@ -45,9 +45,7 @@ import {
 import useWebSockets from "../../../api/useWebSockets";
 import axiosInstance from "../../../api/axiosInstance";
 
-const API_KEY =
-  import.meta.env.VITE_GEMINI_API_KEY ||
-  "AIzaSyDj2OzDZX-nwDUR9EO7Y9g4-11EdCVHlB4";
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 const GEMINI_MODEL =
   import.meta.env.VITE_GEMINI_MODEL || "gemini-flash-lite-latest";
 const GEMINI_FALLBACK_MODEL =
