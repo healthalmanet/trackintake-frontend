@@ -1,5 +1,22 @@
 import axiosInstance from './axiosInstance';
 
+export const extractApiError = (err, fallback = 'Something went wrong. Please try again.') => {
+  const data = err?.response?.data;
+  if (!data) return err?.message || fallback;
+  if (typeof data === 'string') return data;
+  if (data.detail) return data.detail;
+  if (data.error) return data.error;
+  if (data.message) return data.message;
+  if (Array.isArray(data.non_field_errors) && data.non_field_errors[0]) {
+    return data.non_field_errors[0];
+  }
+  const firstKey = Object.keys(data)[0];
+  if (firstKey && Array.isArray(data[firstKey]) && data[firstKey][0]) {
+    return `${firstKey}: ${data[firstKey][0]}`;
+  }
+  return fallback;
+};
+
 // ✅ Sirf patient plans fetch karo
 export const getPlans = async () => {
   const res = await axiosInstance.get('/subscriptions/plans/?type=patient');

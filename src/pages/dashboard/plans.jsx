@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
-import { getPlans, createOrder, activateFreePlan, verifyPayment, getMySubscription, getBillingHistory } from "../../api/subscriptionService";
+import { getPlans, createOrder, activateFreePlan, verifyPayment, getMySubscription, getBillingHistory, extractApiError } from "../../api/subscriptionService";
 import { getPlanBenefits } from "../../api/planBenefits";
 import FreePlanConfirmModal from "../../components/subscription/FreePlanConfirmModal";
 import { useSubscription } from "../../hook/useSubscription";
@@ -82,7 +82,7 @@ const PlansPage = () => {
       .then((data) => setPlans(data.results || data || []))
       .catch((err) => {
         console.error("Failed to load plans:", err);
-        toast.error("Could not load plans. Please refresh.");
+        toast.error(extractApiError(err, "Could not load plans. Please refresh."));
       });
 
     fetchHistory();
@@ -115,7 +115,7 @@ const PlansPage = () => {
       setActiveTab("billing");
     } catch (err) {
       console.error("Free plan activation failed:", err);
-      toast.error(err?.response?.data?.error || "Failed to activate free plan. Please try again.");
+      toast.error(extractApiError(err, "Failed to activate free plan. Please try again."));
     } finally {
       setActivatingFree(false);
     }
@@ -153,7 +153,7 @@ const PlansPage = () => {
             setActiveTab("billing");
           } catch (verifyErr) {
             console.error("Payment verification error:", verifyErr);
-            toast.error("Payment completed but verification failed. Please contact support.");
+            toast.error(extractApiError(verifyErr, "Payment completed but verification failed. Please contact support."));
           }
         },
         theme: { color: "#ff7a18" },
@@ -163,7 +163,7 @@ const PlansPage = () => {
       rzp.open();
     } catch (err) {
       console.error("Create order failed:", err);
-      toast.error("Failed to initiate payment. Please try again.");
+      toast.error(extractApiError(err, "Failed to initiate payment. Please try again."));
     } finally {
       setLoadingId(null);
     }

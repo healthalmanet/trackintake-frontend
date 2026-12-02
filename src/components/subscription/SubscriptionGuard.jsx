@@ -7,6 +7,7 @@ import {
   activateFreePlan,
   verifyPayment,
   getMySubscription,
+  extractApiError,
 } from "../../api/subscriptionService";
 import { getPlanBenefits } from "../../api/planBenefits";
 import FreePlanConfirmModal from "./FreePlanConfirmModal";
@@ -107,7 +108,7 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
       setFreePlanToConfirm(null);
     } catch (err) {
       console.error("Free plan activation failed:", err);
-      toast.error(err?.response?.data?.error || "Failed to activate free plan. Please try again.");
+      toast.error(extractApiError(err, "Failed to activate free plan. Please try again."));
     } finally {
       setActivatingFree(false);
     }
@@ -183,7 +184,7 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
           } catch (verifyErr) {
             console.error("Payment verification failed:", verifyErr);
             toast.update(toastId, {
-              render: "Payment completed but verification failed. Please contact support.",
+              render: extractApiError(verifyErr, "Payment completed but verification failed. Please contact support."),
               type: "error",
               isLoading: false,
               autoClose: 5000,
