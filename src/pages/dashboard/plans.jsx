@@ -109,6 +109,9 @@ const PlansPage = () => {
       setFreePlanToConfirm(null);
       await fetchSubscriptionData();
       await fetchHistory();
+      try {
+        window.dispatchEvent(new Event("subscription_updated"));
+      } catch {}
       setActiveTab("billing");
     } catch (err) {
       console.error("Free plan activation failed:", err);

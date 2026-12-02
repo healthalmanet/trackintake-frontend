@@ -96,10 +96,15 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
       } catch {
         // ignore storage errors
       }
+      const freshSub = await getMySubscription();
+      setLocalSub(freshSub);
+      try {
+        window.dispatchEvent(new Event("subscription_updated"));
+      } catch {
+        // Ignore
+      }
       toast.success(`🎉 ${freePlanToConfirm.name} activated! Unlocking your dashboard...`);
       setFreePlanToConfirm(null);
-      await fetchFreshSub();
-      await refetch();
     } catch (err) {
       console.error("Free plan activation failed:", err);
       toast.error(err?.response?.data?.error || "Failed to activate free plan. Please try again.");
