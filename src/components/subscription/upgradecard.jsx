@@ -39,7 +39,17 @@ export default function UpgradeCard() {
   // Hide for paid users
   if (!isFreePlan) return null;
 
-  const benefits = getPlanBenefits(upgradePlan);
+  const allUpgradeBenefits = getPlanBenefits(upgradePlan);
+  const currentBenefits = subscription?.has_plan
+    ? new Set(getPlanBenefits(subscription.plan))
+    : new Set();
+  const extraBenefits = allUpgradeBenefits.filter((b) => !currentBenefits.has(b));
+  const nonDurationExtras = extraBenefits.filter((b) => !b.endsWith("Days Validity"));
+
+  // Hide if the current plan already includes all upgrade features
+  if (subscription?.has_plan && nonDurationExtras.length === 0) return null;
+
+  const benefits = extraBenefits.length > 0 ? extraBenefits : allUpgradeBenefits;
 
   return (
     <div className="mx-4 my-6 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-white p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
