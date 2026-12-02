@@ -4,10 +4,12 @@ import {
   getPlans,
   getNutritionistPlans,
   createOrder,
+  activateFreePlan,
   verifyPayment,
   getMySubscription,
 } from "../../api/subscriptionService";
 import { getPlanBenefits } from "../../api/planBenefits";
+import FreePlanConfirmModal from "./FreePlanConfirmModal";
 import { loadRazorpayScript } from "../../services/razorpay";
 import {
   Lock,
@@ -36,6 +38,8 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
   const [plans, setPlans] = useState([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [purchasingId, setPurchasingId] = useState(null);
+  const [freePlanToConfirm, setFreePlanToConfirm] = useState(null);
+  const [activatingFree, setActivatingFree] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
   // Sync hook subscription to localSub
@@ -81,11 +85,34 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
     }
   }, [hookLoading, hasActiveSubscription, isFeatureLocked, fetchPlans]);
 
-  // Direct In-Place Razorpay Purchase
+  const handleConfirmFreePlan = async () => {
+    if (!freePlanToConfirm) return;
+    setActivatingFree(true);
+    try {
+      await activateFreePlan(freePlanToConfirm.id);
+      try {
+        sessionStorage.removeItem("user_sub_cache");
+        sessionStorage.removeItem("sub_checked");
+      } catch {
+        // ignore storage errors
+      }
+      toast.success(`🎉 ${freePlanToConfirm.name} activated! Unlocking your dashboard...`);
+      setFreePlanToConfirm(null);
+      await fetchFreshSub();
+      await refetch();
+    } catch (err) {
+      console.error("Free plan activation failed:", err);
+      toast.error(err?.response?.data?.error || "Failed to activate free plan. Please try again.");
+    } finally {
+      setActivatingFree(false);
+    }
+  };
+
+  // Direct In-Place Razorpay Purchase (or Free Plan Popup)
   const handleBuyPlan = async (plan) => {
     if (!plan) return;
     if (plan.price <= 0) {
-      toast.info("This is a free tier plan. Checking status...");
+      setFreePlanToConfirm(plan);
       return;
     }
 
@@ -457,7 +484,13 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
                     ) : (
                       <>
                         <Zap className="w-4 h-4 fill-current" />
-                        <span>{isFeatureLocked ? `Upgrade to ${plan.name}` : `Buy ${plan.name} Directly`}</span>
+                        <span>
+                          {plan.price <= 0
+                            ? `Activate ${plan.name} (Free)`
+                            : isFeatureLocked
+                            ? `Upgrade to ${plan.name}`
+                            : `Buy ${plan.name} Directly`}
+                        </span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -489,6 +522,13 @@ const SubscriptionGuard = ({ children, role = "user", feature = null, featureNam
           </div>
         </motion.div>
       </div>
+
+      <FreePlanConfirmModal
+        plan={freePlanToConfirm}
+        loading={activatingFree}
+        onConfirm={handleConfirmFreePlan}
+        onCancel={() => !activatingFree && setFreePlanToConfirm(null)}
+      />
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState, useCallback } from "react";
-import { getPlans, createOrder, verifyPayment, getMySubscription, getBillingHistory } from "../../api/subscriptionService";
+import { getPlans, createOrder, activateFreePlan, verifyPayment, getMySubscription, getBillingHistory } from "../../api/subscriptionService";
 import { getPlanBenefits } from "../../api/planBenefits";
+import FreePlanConfirmModal from "../../components/subscription/FreePlanConfirmModal";
 import { useSubscription } from "../../hook/useSubscription";
 import { toast } from "react-toastify";
 import {
@@ -39,6 +40,8 @@ const PlansPage = () => {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [currentSub, setCurrentSub] = useState(null);
   const [refreshingSub, setRefreshingSub] = useState(false);
+  const [freePlanToConfirm, setFreePlanToConfirm] = useState(null);
+  const [activatingFree, setActivatingFree] = useState(false);
 
   const { subscription, loading: subLoading } = useSubscription();
 
@@ -93,8 +96,34 @@ const PlansPage = () => {
     }
   }, [currentSub, navigate, isForced]);
 
+  const handleConfirmFreePlan = async () => {
+    if (!freePlanToConfirm) return;
+    try {
+      setActivatingFree(true);
+      await activateFreePlan(freePlanToConfirm.id);
+      try {
+        sessionStorage.removeItem("user_sub_cache");
+        sessionStorage.removeItem("sub_checked");
+      } catch {}
+      toast.success(`🎉 ${freePlanToConfirm.name} activated successfully!`);
+      setFreePlanToConfirm(null);
+      await fetchSubscriptionData();
+      await fetchHistory();
+      setActiveTab("billing");
+    } catch (err) {
+      console.error("Free plan activation failed:", err);
+      toast.error(err?.response?.data?.error || "Failed to activate free plan. Please try again.");
+    } finally {
+      setActivatingFree(false);
+    }
+  };
+
   const handleBuy = async (plan) => {
-    if (!plan || plan.price <= 0) return;
+    if (!plan) return;
+    if (plan.price <= 0) {
+      setFreePlanToConfirm(plan);
+      return;
+    }
     try {
       setLoadingId(plan.id);
       const order = await createOrder(plan.id);
@@ -137,7 +166,7 @@ const PlansPage = () => {
     }
   };
 
-  const hasActivePlan = currentSub?.has_plan && currentSub?.is_active && currentSub?.plan?.price > 0;
+  const hasActivePlan = currentSub?.has_plan && currentSub?.is_active;
   const remainingDays = currentSub?.remaining_days ?? 0;
   const totalDuration = currentSub?.plan?.duration_days || 90;
   const progressPercent = Math.min(100, Math.max(0, Math.round((remainingDays / (totalDuration || 1)) * 100)));
@@ -558,6 +587,13 @@ const PlansPage = () => {
         )}
 
       </div>
+
+      <FreePlanConfirmModal
+        plan={freePlanToConfirm}
+        loading={activatingFree}
+        onConfirm={handleConfirmFreePlan}
+        onCancel={() => !activatingFree && setFreePlanToConfirm(null)}
+      />
     </div>
   );
 };

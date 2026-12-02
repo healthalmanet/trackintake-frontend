@@ -20,6 +20,14 @@ export const createOrder = async (planId) => {
   return res.data;
 };
 
+// ✅ Free plan (price === 0) activate karo
+export const activateFreePlan = async (planId) => {
+  const res = await axiosInstance.post('/subscriptions/activate-free-plan/', {
+    plan_id: planId
+  });
+  return res.data;
+};
+
 // ✅ Meri subscription fetch karo
 export const getMySubscription = async () => {
   const res = await axiosInstance.get('/subscriptions/my/');
