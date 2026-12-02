@@ -3,7 +3,7 @@ export function getPlanBenefits(plan) {
   const benefits = [];
 
   // Nutritionist Practitioner Plan Benefits
-  if (plan.plan_type === "nutritionist" || plan.nutri_ai_diet_allowed !== undefined) {
+  if (plan.plan_type === "nutritionist") {
     if (plan.nutri_ai_diet_allowed) benefits.push("Smart AI Diet Formulation Assistant");
     if (plan.nutri_manual_diet_allowed) benefits.push("Custom Manual Diet Formulations");
     if (plan.nutri_bulk_upload_allowed) benefits.push("Bulk Patient CSV/Excel Import");
