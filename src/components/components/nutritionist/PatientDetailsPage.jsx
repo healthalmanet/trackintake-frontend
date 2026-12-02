@@ -488,6 +488,7 @@ const PatientDetailsPage = () => {
   }, [id]);
   const [isDisablingPlan, setIsDisablingPlan] = useState(null);
   const [isEnablingPlan, setIsEnablingPlan] = useState(null);
+  const [dietAccess, setDietAccess] = useState({ allowed: true, reason: null });
 
   // --- [CORRECTED] Sorting constant matching the backend model ---
   // --- [CORRECTED] Sorting constant matching the backend model ---
@@ -1100,7 +1101,10 @@ const PatientDetailsPage = () => {
 
         if (!isMounted) return;
 
-        const { profile: profData, latest_lab_report } = profileAndReportRes.data || {};
+        const { profile: profData, latest_lab_report, diet_access } = profileAndReportRes.data || {};
+        if (diet_access) {
+          setDietAccess(diet_access);
+        }
 
         if (profData) {
           setProfile(profData);
@@ -1895,9 +1899,15 @@ const PatientDetailsPage = () => {
       setTimeout(poll, 1200);
 
     } catch (err) {
-      toast.error(
-        err.response?.data?.error || "Failed to start generation."
-      );
+      const msg =
+        err.response?.data?.detail ||
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        "Failed to start generation.";
+      if (err.response?.status === 403) {
+        setDietAccess({ allowed: false, reason: msg });
+      }
+      toast.error(msg);
       setIsGenerating(false);
     }
   };
@@ -3996,8 +4006,8 @@ const PatientDetailsPage = () => {
                         <div
                           className="w-full sm:w-auto"
                           title={
-                            !isProfileComplete
-                              ? "Patient profile must be complete to generate a diet."
+                            dietAccess && !dietAccess.allowed
+                              ? dietAccess.reason || "Patient does not have an active subscription for AI diet generation."
                               : hasPendingPlan
                                 ? "Cannot generate while a plan is pending review or generating."
                                 : "Generate a new AI diet plan"
@@ -4005,8 +4015,8 @@ const PatientDetailsPage = () => {
                         >
                           <button
                             onClick={handleOpenGenerateModal}
-                            disabled={!isProfileComplete || hasPendingPlan || isGenerating}
-                            className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all w-full sm:w-44 ${!isProfileComplete || hasPendingPlan || isGenerating
+                            disabled={(dietAccess && !dietAccess.allowed) || hasPendingPlan || isGenerating}
+                            className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all w-full sm:w-44 ${(dietAccess && !dietAccess.allowed) || hasPendingPlan || isGenerating
                                 ? "bg-[var(--color-bg-interactive-subtle)] opacity-60 cursor-not-allowed text-[var(--color-text-muted)]"
                                 : "bg-[var(--color-primary)] text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
                               }`}
@@ -4024,31 +4034,32 @@ const PatientDetailsPage = () => {
                       </div>
                     </div>
 
-                    {/* --- [UPDATED] Multi-stage conditional rendering for messages --- */}
-
-                    {/* Condition 1: Profile is NOT complete (Hard Lock) */}
-                    {!isProfileComplete ? (
+                    {/* --- Subscription Blocker Reason OR Profile/Lab Recommendation Banner --- */}
+                    {dietAccess && !dietAccess.allowed ? (
                       <motion.div
                         initial={{ opacity: 0, scale: 0.95, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="relative flex items-center gap-5 p-5 overflow-hidden rounded-xl border border-transparent bg-[var(--color-bg-surface)]/60 backdrop-blur-md shadow-lg"
+                        className="relative flex items-center gap-5 p-5 overflow-hidden rounded-xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/90 dark:bg-amber-950/40 shadow-sm"
                       >
-                        <div className="relative z-10 flex-shrink-0 p-3 bg-[var(--color-bg-surface)] rounded-full shadow-md">
-                          <AlertTriangle className="h-8 w-8 text-[var(--color-warning-text-strong)]" />
+                        <div className="relative z-10 flex-shrink-0 p-3 bg-white dark:bg-slate-900 rounded-full shadow-sm">
+                          <AlertTriangle className="h-7 w-7 text-amber-600" />
                         </div>
                         <div className="relative z-10 flex-grow">
-                          <h3 className="text-lg font-extrabold text-[var(--color-text-strong)]">Action Required</h3>
-                          <p className="mt-1 text-sm font-semibold text-[var(--color-text-default)]">AI Diet Generation is locked.</p>
-                          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                            Please ensure the patient's <strong>Profile</strong> is fully completed to unlock this feature.
-                            For more accurate diet, make sure patient's <strong>Lab Reports</strong> are also uploaded.
+                          <h3 className="text-base sm:text-lg font-extrabold text-amber-950 dark:text-amber-100">
+                            AI Diet Generation Blocked — Subscription Required
+                          </h3>
+                          <p className="mt-1 text-sm font-semibold text-amber-900 dark:text-amber-200">
+                            Reason: {dietAccess.reason || "Patient does not have an active subscription plan with AI Diet access."}
+                          </p>
+                          <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                            Ask the patient to activate or upgrade their subscription plan from their Plans page to unlock AI diet generation.
                           </p>
                         </div>
                       </motion.div>
                     ) : (
                       <>
-                        {/* If no lab reports, show a helpful tip banner */}
-                        {!hasLabReports && (
+                        {/* Helpful suggestion (unlocked) when profile is incomplete or lab reports are missing */}
+                        {(!isProfileComplete || !hasLabReports) && (
                           <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -4057,20 +4068,38 @@ const PatientDetailsPage = () => {
                             <div className="flex items-center gap-3">
                               <Zap size={16} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
                               <div>
-                                <span className="font-black text-indigo-950 dark:text-indigo-100">Lab Reports Tip:</span> AI clinical suggestions and diet plans are tailored using the patient's baseline profile. Adding blood lab reports unlocks deeper biomarker precision.
+                                <span className="font-black text-indigo-950 dark:text-indigo-100">Accuracy Tip:</span>{" "}
+                                {!isProfileComplete && !hasLabReports
+                                  ? "Patient's Health Profile is incomplete and no Lab Reports are uploaded yet. You can still generate a diet plan, or update both for higher clinical accuracy."
+                                  : !isProfileComplete
+                                    ? "Patient's Health Profile has missing fields. Updating the Health Profile improves AI diet plan accuracy."
+                                    : "AI clinical suggestions and diet plans are tailored using the patient's baseline profile. Adding blood lab reports unlocks deeper biomarker precision."}
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveTab("reports");
-                                handleOpenAddReportModal();
-                              }}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all text-xs cursor-pointer shadow-xs"
-                            >
-                              <Plus size={14} />
-                              <span>Upload Lab Report</span>
-                            </button>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              {!isProfileComplete && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("profile")}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 font-bold transition-all text-xs cursor-pointer shadow-xs"
+                                >
+                                  <span>Update Profile</span>
+                                </button>
+                              )}
+                              {!hasLabReports && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setActiveTab("reports");
+                                    handleOpenAddReportModal();
+                                  }}
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all text-xs cursor-pointer shadow-xs"
+                                >
+                                  <Plus size={14} />
+                                  <span>Upload Lab Report</span>
+                                </button>
+                              )}
+                            </div>
                           </motion.div>
                         )}
 
