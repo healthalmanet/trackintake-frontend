@@ -117,6 +117,8 @@ const initialFormData = {
   activity_level: "",
   goal: "",
   country: "",
+  state: "",
+  city: "",
   diet_type: "",
   allergies: "",
   is_diabetic: false,
@@ -207,6 +209,7 @@ const UserProfileForm = () => {
     e.preventDefault();
     const optionalFields = [
       "city",
+      "state",
       "country",
       "occupation",
       "allergies",
@@ -414,6 +417,32 @@ const UserProfileForm = () => {
                 onBlur={() => setFocusedField(null)}
                 className={baseInputStyles}
                 placeholder="e.g. India"
+              />
+            </div>
+
+            <div className="relative">
+              <label className={floatingLabelStyles(formData.state, focusedField === "state")}>State</label>
+              <input
+                name="state"
+                value={formData.state || ""}
+                onChange={handleChange}
+                onFocus={() => setFocusedField("state")}
+                onBlur={() => setFocusedField(null)}
+                className={baseInputStyles}
+                placeholder="e.g. Madhya Pradesh"
+              />
+            </div>
+
+            <div className="relative">
+              <label className={floatingLabelStyles(formData.city, focusedField === "city")}>City</label>
+              <input
+                name="city"
+                value={formData.city || ""}
+                onChange={handleChange}
+                onFocus={() => setFocusedField("city")}
+                onBlur={() => setFocusedField(null)}
+                className={baseInputStyles}
+                placeholder="e.g. Indore"
               />
             </div>
 

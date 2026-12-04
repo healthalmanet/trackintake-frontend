@@ -156,6 +156,13 @@ const BookAppointment = ({ onBooked }) => {
 
       getMyInHouseNutritionist()
         .then((res) => {
+          if (res.data?.assigned === false || !res.data?.nutritionist_id) {
+            inHouseNutritionistCache = null;
+            setNutritionistId(null);
+            setNutritionistInfo(res.data || { assigned: false });
+            setSlots([]);
+            return;
+          }
           inHouseNutritionistCache = res.data;
           const nId = res.data.nutritionist_id;
           setNutritionistId(nId);
@@ -167,7 +174,7 @@ const BookAppointment = ({ onBooked }) => {
         })
         .catch(() => {
           setNutritionistId(null);
-          setNutritionistInfo(null);
+          setNutritionistInfo({ assigned: false });
         });
     }
   }, [appointmentCategory, user, date, appointmentType, loadSlotsFor]);
@@ -979,8 +986,41 @@ const BookingForm = ({
           transition={{ duration: 0.2 }}
           className="space-y-4"
         >
-          {/* In-House Assigned Practitioner Card */}
-          {appointmentCategory === "IN_HOUSE" && (
+          {/* In-House Assigned Practitioner Card or Pending Assignment Notice */}
+          {appointmentCategory === "IN_HOUSE" && !nutritionistId && (
+            <div className="p-4 rounded-2xl bg-orange-50/70 border-2 border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#F26722] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Clock size={20} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-black text-black">
+                      Waiting for Admin to Assign Your In-House Nutritionist
+                    </h3>
+                    {nutritionistInfo?.has_paid_inhouse_plan && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        {nutritionistInfo.plan_name || "Paid Plan"} Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-neutral-700 font-medium mt-1">
+                    Our team will assign a dedicated In-House Nutritionist to your account shortly. In the meantime, you can also browse and book a Specialist Expert directly.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCategoryChange("EXPERT")}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F26722] hover:bg-[#d95616] text-white text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0"
+              >
+                <Users size={13} />
+                <span>Browse Experts</span>
+              </button>
+            </div>
+          )}
+
+          {appointmentCategory === "IN_HOUSE" && nutritionistId && (
             <div className="p-4 rounded-2xl bg-white border-2 border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-2xl bg-[#F26722] text-white flex items-center justify-center font-black text-lg shadow-xs shrink-0 overflow-hidden">

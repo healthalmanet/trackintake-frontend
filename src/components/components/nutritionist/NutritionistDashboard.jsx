@@ -1766,6 +1766,20 @@ const NutritionistDashboard = () => {
                           }
                           placeholder="Select Country..."
                         />
+                        <input
+                          name="state"
+                          placeholder="State (e.g. Maharashtra)"
+                          maxLength={100}
+                          onChange={(e) => handleFormChange(e)}
+                          className="p-3 bg-[var(--color-bg-app)] border-2 border-[var(--color-border-default)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-border-hover)] focus:border-[var(--color-border-focus)] transition-colors text-[var(--color-text-strong)] placeholder:text-[var(--color-text-muted)]"
+                        />
+                        <input
+                          name="city"
+                          placeholder="City (e.g. Mumbai)"
+                          maxLength={100}
+                          onChange={(e) => handleFormChange(e)}
+                          className="p-3 bg-[var(--color-bg-app)] border-2 border-[var(--color-border-default)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-border-hover)] focus:border-[var(--color-border-focus)] transition-colors text-[var(--color-text-strong)] placeholder:text-[var(--color-text-muted)]"
+                        />
                       </div>
                     </section>
                     <section>
