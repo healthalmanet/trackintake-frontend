@@ -521,7 +521,7 @@ const NutritionistSubscription = () => {
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                   <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
                     <ShieldCheck size={16} className="text-[var(--color-primary)]" />
-                    <span>All clinical modules and AI generation tools active</span>
+                    <span>All clinical modules and personalized diet planning tools active</span>
                   </div>
                   <button
                     onClick={() => setActiveTab("plans")}
@@ -597,7 +597,7 @@ const NutritionistSubscription = () => {
               Select Your Subscription Plan
             </h2>
             <p className="text-xs sm:text-sm text-[var(--color-text-muted)]">
-              All plans include complete platform tools, AI meal generation, patient chat, and virtual availability slots.
+              All plans include complete platform tools, personalized diet planning, patient chat, and virtual availability slots.
             </p>
           </div>
 

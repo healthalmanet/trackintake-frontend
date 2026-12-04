@@ -4,7 +4,7 @@ export function getPlanBenefits(plan) {
 
   // Nutritionist Practitioner Plan Benefits
   if (plan.plan_type === "nutritionist") {
-    if (plan.nutri_ai_diet_allowed) benefits.push("Smart AI Diet Formulation Assistant");
+    if (plan.nutri_ai_diet_allowed) benefits.push("Personalized Diet Plan Builder");
     if (plan.nutri_manual_diet_allowed) benefits.push("Custom Manual Diet Formulations");
     if (plan.nutri_bulk_upload_allowed) benefits.push("Bulk Patient CSV/Excel Import");
     if (plan.nutri_lab_reports_allowed) benefits.push("Lab Reports Tracking & Biomarkers");
@@ -26,11 +26,9 @@ export function getPlanBenefits(plan) {
   if (plan.meal_log_allowed) benefits.push("Meal Logging & Macro Breakdown");
   if (plan.water_intake_allowed) benefits.push("Daily Water Intake Tracking");
   if (plan.weight_tracker_allowed) benefits.push("Weight & Body Metric Tracker");
-  // Custom reminders hidden for now
-  // if (plan.custom_reminder_allowed) benefits.push("Custom Reminders & Push Alerts");
-  if (plan.chat_allowed) benefits.push("Chat with Verified Nutritionists");
-  if (plan.nutrition_search_allowed) benefits.push("AI Nutrition Database Search");
-  if (plan.ai_diet_allowed) benefits.push("Personalized AI Diet Plans");
+  if (plan.chat_allowed) benefits.push("Chat with Nutritionist");
+  if (plan.nutrition_search_allowed) benefits.push("Nutrition Database Search");
+  if (plan.ai_diet_allowed) benefits.push("Personalized Diet Plans");
   if (plan.appointment_allowed) benefits.push("Practitioner Appointments");
   if (plan.BMI_Calculator_allowed) benefits.push("BMI & Body Composition Calculator");
   if (plan.Fat_Calculator_allowed) benefits.push("Body Fat & Calorie Calculator");

@@ -199,7 +199,7 @@ const PlansPage = () => {
             Flexible Plans for Your Health Journey
           </h1>
           <p className="text-base text-gray-600">
-            Access personalized AI diet recommendations, nutritionist consultations, and comprehensive health logs.
+            Access personalized diet plans, nutritionist consultations, and comprehensive health logs.
           </p>
         </div>
 
@@ -234,11 +234,11 @@ const PlansPage = () => {
 
                 {hasActivePlan ? (
                   <p className="text-sm text-gray-300 max-w-xl">
-                    Your {currentSub?.plan?.name} plan includes AI diet analysis, automated meal logs, and direct access to your nutritionist.
+                    Your {currentSub?.plan?.name} plan includes personalized diet plans, meal logs, and direct access to your nutritionist.
                   </p>
                 ) : (
                   <p className="text-sm text-gray-300 max-w-xl">
-                    You are currently not enrolled in an active membership. Upgrade below to unlock AI meal plans and consultations.
+                    You are currently not enrolled in an active membership. Upgrade below to unlock personalized diet plans and consultations.
                   </p>
                 )}
 
